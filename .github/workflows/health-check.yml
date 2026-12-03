@@ -1,0 +1,21 @@
+name: Daily Portfolio Health Check
+
+on:
+  schedule:
+    - cron: "10 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check live GitHub Pages URL
+        run: |
+          set -euo pipefail
+          URL="https://apuravaanand.github.io/github-tutorial/"
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$URL")
+          echo "$URL -> HTTP $status at $(date -u)"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Health check failed (HTTP $status)"
+            exit 1
+          fi

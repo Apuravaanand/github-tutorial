@@ -1,9 +1,8 @@
-name: Deploy Static Site to GitHub Pages
+name: Deploy Static Site
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
@@ -11,7 +10,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages-deploy-${{ github.ref }}"
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,25 +19,14 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Start
-        run: echo "Deploying ${{ github.ref_name }} (${{ github.sha }})"
-
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check files
-        run: echo "Packaging index.html, CSS, and JS..."
-
-      - name: Upload static files
-        uses: actions/upload-pages-artifact@v3
+        run: echo "Deploying ${{ github.ref_name }}"
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
-
-      - name: Deploy to GitHub Pages
-        id: deployment
+          path: .
+      - id: deployment
         uses: actions/deploy-pages@v4
-
       - name: Done
         run: echo "Live at ${{ steps.deployment.outputs.page_url }}"
